@@ -17,6 +17,9 @@ builder.Services.AddSerilog((services, lc) => lc
     .ReadFrom.Services(services)
     .Enrich.FromLogContext());
 
+// Явно добавляем переменные окружения как источник конфигурации.
+builder.Configuration.AddEnvironmentVariables();
+
 // Инфраструктура: PostgreSQL, Redis, MassTransit(RabbitMQ), rate-limit, сервисы
 builder.Services.AddInfrastructure(builder.Configuration);
 
