@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/hosts/">
+    <Project Path="src/hosts/RemoteObjectsHost/RemoteObjectsHost.csproj" />
+    <Project Path="src/hosts/VisualizationHost/VisualizationHost.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="src/shared/Monitoring.Shared.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+    <File Path="configuration/monitoring.json" />
+  </Folder>
+</Solution>

@@ -1,0 +1,11 @@
+{
+  "network": {
+    "host": "127.0.0.1",
+    "port": 5010
+  },
+  "simulation": {
+    "objectCount": 12,
+    "minimumTransitionIntervalMilliseconds": 1000,
+    "maximumTransitionIntervalMilliseconds": 5000
+  }
+}

@@ -1,0 +1,6 @@
+services:
+  remote-objects-host:
+    build:
+      context: .
+      dockerfile: src/hosts/RemoteObjectsHost/Dockerfile
+    network_mode: host
