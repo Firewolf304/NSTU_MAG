@@ -1,0 +1,15 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.idea/
+Диссер.pdf
+.DS_Store
+.env
+.env.local
+.env.*.local
+appsettings.*.local.json
+.clinerules
+.ai-memory-bank/
+.DS_Store

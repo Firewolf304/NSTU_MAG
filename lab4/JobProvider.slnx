@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Hosts/">
+    <Project Path="src/hosts/JobProvider.Core/JobProvider.Core.csproj" />
+    <Project Path="src/hosts/JobProvider.Qualifier/JobProvider.Qualifier.csproj" />
+  </Folder>
+  <Folder Name="/Providers/">
+    <Project Path="src/providers/JobProvider.Provider.Abstract/JobProvider.Provider.Abstract.csproj" />
+    <Project Path="src/providers/JobProvider.Provider.HeadHunter/JobProvider.Provider.HeadHunter.csproj" />
+    <Project Path="src\providers\JobProvider.Provider.HabrCareer/JobProvider.Provider.HabrCareer.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="src/shared/JobProvider.Domain/JobProvider.Domain.csproj" />
+    <Project Path="src/shared/JobProvider.Infrastructure/JobProvider.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="src/tests/JobProvider.Domain.Tests/JobProvider.Domain.Tests.csproj" />
+    <Project Path="src/tests/JobProvider.Infrastructure.Tests/JobProvider.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
