@@ -2,6 +2,9 @@ find_package(GTest CONFIG REQUIRED)
 find_program(MPIEXEC_EXECUTABLE NAMES mpiexec mpirun HINTS /usr/lib64/openmpi/bin /usr/lib/openmpi/bin REQUIRED)
 
 add_executable(${CMAKE_TEST_PROJECTNAME} test.cpp ../src/main.cpp)
+target_include_directories(${CMAKE_TEST_PROJECTNAME} PRIVATE
+    "${PROJECT_SOURCE_DIR}/include"
+)
 target_compile_definitions(${CMAKE_TEST_PROJECTNAME} PRIVATE LAB4_NO_MAIN)
 target_link_libraries(${CMAKE_TEST_PROJECTNAME} PRIVATE
     GTest::gtest fmt::fmt PkgConfig::OMPI)

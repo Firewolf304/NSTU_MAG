@@ -49,6 +49,31 @@ TEST(MatrixVectorMpi, RandomRectangularMatrix) {
   check_case({"lab4", "13", "8", "--verify"}, "Result:");
 }
 
+// test .env
+TEST(MatrixVectorMpi, EnvironmentDefaultsAndArgumentOverrides) {
+  setenv("ROWS", "2", 1);
+  setenv("COLS", "3", 1);
+  check_case({"lab4", "--ones", "--verify"}, "Result: 3 3\n");
+  check_case({"lab4", "--ones", "1", "--verify"}, "Result: 3\n");
+  check_case({"lab4", "1", "2", "--ones", "--verify"}, "Result: 2\n");
+  unsetenv("ROWS");
+  unsetenv("COLS");
+}
+
+// get FUCKING INVALID
+TEST(MatrixVectorMpi, InvalidDefaultsAndExtraArguments) {
+  setenv("ROWS", "", 1);
+  setenv("COLS", "", 1);
+  char program[] = "lab4";
+  char one[] = "1";
+  char *missing[] = {program, nullptr};
+  char *extra[] = {program, one, one, one, nullptr};
+  EXPECT_EQ(run_application(1, missing), 1);
+  EXPECT_EQ(run_application(4, extra), 1);
+  unsetenv("ROWS");
+  unsetenv("COLS");
+}
+
 int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   ::testing::InitGoogleTest(&argc, argv);

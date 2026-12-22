@@ -9,6 +9,8 @@
 #include <string_view>
 #include <vector>
 
+#include "dotenv-cpp.hpp"
+
 // flags
 namespace {
 enum class Options : unsigned {
@@ -47,12 +49,25 @@ int run_application(int argc, char **argv) {
   int rank, processes;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &processes);
+  // env
+  dotenv::init(dotenv::Preserve);
   int rows = 0, cols = 0;
   Options options = Options::none;
-  bool valid = argc >= 3;
-  if (valid)
-    valid = positive_int(argv[1], rows) && positive_int(argv[2], cols);
-  for (int i = 3; i < argc; ++i) {
+  if (dotenv::getenv("ONES") == "1") {
+    options |= Options::ones;
+  }
+  if (dotenv::getenv("VERIFY") == "1") {
+    options |= Options::verify;
+  }
+  if (dotenv::getenv("NOOUTPUT") == "1") {
+    options |= Options::no_output;
+  }
+
+  // params
+  std::string dimensions[] = {dotenv::getenv("ROWS"), dotenv::getenv("COLS")};
+  int positional = 0;
+  bool valid = true;
+  for (int i = 1; i < argc; ++i) {
     const std::string_view option(argv[i]);
     if (option == "--ones")
       options |= Options::ones;
@@ -60,16 +75,23 @@ int run_application(int argc, char **argv) {
       options |= Options::no_output;
     else if (option == "--verify")
       options |= Options::verify;
+    else if (!option.starts_with('-') && positional < 2)
+      dimensions[positional++] = option;
     else
       valid = false;
   }
+
+  // check params
+  valid = positive_int(dimensions[0], rows) &&
+          positive_int(dimensions[1], cols) && valid;
   if (valid && static_cast<long long>(rows) * cols > INT_MAX)
     valid = false;
   if (!valid) {
     if (rank == 0)
       fmt::println(stderr,
-                   "Usage: mpirun -n P program ROWS COLS [--ones] "
+                   "Usage: mpirun -n P program [ROWS [COLS]] [--ones] "
                    "[--no-output] [--verify]\n"
+                   "ROWS and COLS default to environment or .env values.\n"
                    "Dimensions must be positive and ROWS*COLS <= INT_MAX.\n");
     return 1;
   }
