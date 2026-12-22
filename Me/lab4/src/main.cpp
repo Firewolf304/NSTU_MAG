@@ -43,8 +43,7 @@ bool positive_int(std::string_view text, int &value) {
 } // namespace
 
 // main
-int main(int argc, char **argv) {
-  MPI_Init(&argc, &argv);
+int run_application(int argc, char **argv) {
   int rank, processes;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &processes);
@@ -72,7 +71,6 @@ int main(int argc, char **argv) {
                    "Usage: mpirun -n P program ROWS COLS [--ones] "
                    "[--no-output] [--verify]\n"
                    "Dimensions must be positive and ROWS*COLS <= INT_MAX.\n");
-    MPI_Finalize();
     return 1;
   }
   int dims[2] = {0, 0}, periods[2] = {0, 0};
@@ -202,6 +200,14 @@ int main(int argc, char **argv) {
   MPI_Comm_free(&row_comm);
   MPI_Comm_free(&col_comm);
   MPI_Comm_free(&cart);
-  MPI_Finalize();
   return success ? 0 : 1;
 }
+
+#ifndef LAB4_NO_MAIN
+int main(int argc, char **argv) {
+  MPI_Init(&argc, &argv);
+  const int result = run_application(argc, argv);
+  MPI_Finalize();
+  return result;
+}
+#endif
