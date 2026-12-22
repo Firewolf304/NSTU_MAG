@@ -1,71 +1,18 @@
-# Cpp Template Project (VSCode + CMake + Ninja)
-
-This is a starter template for C++ projects using:
-* CMake (with presets for GCC/Clang)
-* Ninja as the build system
-* vcpkg for dependency management
-* VSCode for development and debugging
-
-## Project structure
+# SNAPSHOT
 ```
-.
-├── CMakeLists.txt              # Main CMake entry point
-├── CMakePresets.json           # Build presets
-├── LICENSE
-├── README.md
-├── cmake/                      # Custom CMake helper scripts
-│   ├── LinkerSettings.cmake    # Linker auto detector
-│   ├── Packages.cmake          # Package list
-│   ├── Targets.cmake           # Target list
-│   ├── Vcpkg.cmake             # Vcpkg detector
-│   └── VcpkgInstall.cmake      # Vcpkg installer
-├── config.json                 # Project configuration
-├── docker/
-│   └── Dockerfile              # Build environment
-├── docs/
-│   └── installs.md             # Setup and dependencies notes
-├── include/
-│   ├── dotenv-cpp.hpp          # Dotenv lib
-│   └── lib.hpp                 # Lib example
-├── src/
-│   ├── lib.cpp                 # Source example
-│   └── main.cpp                # Main file
-└── vcpkg.json                  # vcpkg manifest with dependencies
+Задание 
+Реализовать умножение матрицы на вектор с помощью MPI в соответствии с вариантом задания. Исходные данные генерируются в соответствии с заданной размерностью случайным образом. Для контроля корректности решения задачи предусмотреть заполнение матрицы и вектора единицами. Результат выводится на экран, при решении больших задач на время вывод результата отключается.
+В некоторых случаях для соблюдения предписанных вариантом требований разрешается использовать вызовы коммуникационных функций в циклах, но изменять размещение данных запрещается.
 ```
 
-## Building
-his project uses CMakePresets (requires CMake ≥ 3.30.8).
-Available configure presets:
-
-* ninja-gcc-debug — Debug build with GCC
-* ninja-clang-debug — Debug build with Clang
-
-Build workflow:
+# Example
+```shell
+mpirun -n 4 ./lab4-mpi 2000 2000 --no-output
 ```
-# Configure with GCC
-cmake --preset ninja-gcc-debug
 
-# Build
-cmake --build --preset gcc-debug -j
-```
-Build artifacts are placed in ./ninja-gcc-debug/ or ./ninja-clang-debug/.
-
-## Docs
-* [Install](docs/installs.md)
-
-## TODO
-- [ ] Add docker deploy/debug
-- [ ] Add tests
-- [ ] Add CI/CD tests
-- [ ] Add vcpkg autodeploy
-- [ ] Add old ```make``` support
-- [x] Add clang-format
-- [ ] Add clang-tidy
-- [x] Add Release (gcc/clang)
-- [x] Add BuildConfig
-- [x] Add tests
-- [x] Refactor locallib link to ```only headers``` and add local ```target link sources```
-- [ ] Add fuze testing
-- [ ]
-
+# Параметры: количество строк, количество столбцов, затем необязательные флаги:
+* `--ones` - заполнить матрицу и вектор единицами (каждый элемент результата равен числу столбцов).
+* `--verify` - сравнить с последовательным результатом; проверка не входит в измеренное время.
+* `--no-output` - не выводить вектор результата; время и результат проверки по-прежнему выводятся.
+По умолчанию генерируются целые значения от −9 до 9 с фиксированным seed для воспроизводимости. Измеряется время распределения, вычисления и сбора, без генерации и вывода. Размерности положительны, произведение не превышает `INT_MAX` из-за ограничений счётчиков MPI.
 

@@ -1,6 +1,10 @@
 message(STATUS "Selected " $ENV{CMAKE_BUILD_NAME})
 cmake_minimum_required(VERSION 3.30.8)
-project($ENV{CMAKE_PROJECTNAME_ENV})
+if(DEFINED ENV{CMAKE_PROJECTNAME_ENV} AND NOT "$ENV{CMAKE_PROJECTNAME_ENV}" STREQUAL "")
+    project($ENV{CMAKE_PROJECTNAME_ENV})
+else()
+    project(lab4)
+endif()
 
 message(STATUS "C Compiler: ${CMAKE_C_COMPILER}")
 message(STATUS "C++ Compiler: ${CMAKE_CXX_COMPILER}")
@@ -16,7 +20,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # nvim/vscode clangd helper
-set(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Output directories
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -30,6 +34,7 @@ add_subdirectory(src)
 include(cmake/Packages.cmake)
 add_executable(${PROJECT_NAME} src/main.cpp)
 include(cmake/Targets.cmake)
+
 
 # Add tests
 
