@@ -13,8 +13,8 @@ target_link_libraries(${CMAKE_TEST_PROJECTNAME} PRIVATE
     GTest::gtest fmt::fmt PkgConfig::OMPI)
 
 add_test(NAME mpi_matrix_vector
-    COMMAND ${MPIEXEC_EXECUTABLE} --oversubscribe --tag-output -n 10 $<TARGET_FILE:${CMAKE_TEST_PROJECTNAME}>)
-set_tests_properties(mpi_matrix_vector PROPERTIES PROCESSORS 10 TIMEOUT 120)
+    COMMAND ${MPIEXEC_EXECUTABLE} --oversubscribe --tag-output -n 20 $<TARGET_FILE:${CMAKE_TEST_PROJECTNAME}>)
+set_tests_properties(mpi_matrix_vector PROPERTIES PROCESSORS 20 TIMEOUT 120)
 
 add_custom_target(run_all_tests
     DEPENDS ${CMAKE_TEST_PROJECTNAME}
