@@ -6,6 +6,9 @@ target_include_directories(${CMAKE_TEST_PROJECTNAME} PRIVATE
     "${PROJECT_SOURCE_DIR}/include"
 )
 target_compile_definitions(${CMAKE_TEST_PROJECTNAME} PRIVATE LAB4_NO_MAIN)
+if(DEBUG_TOOL)
+    target_compile_definitions(${CMAKE_TEST_PROJECTNAME} PRIVATE DEBUG_TOOL)
+endif()
 target_link_libraries(${CMAKE_TEST_PROJECTNAME} PRIVATE
     GTest::gtest fmt::fmt PkgConfig::OMPI)
 

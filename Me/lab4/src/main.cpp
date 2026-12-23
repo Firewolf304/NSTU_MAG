@@ -2,11 +2,12 @@
 #include <charconv>
 #include <climits>
 #include <cstdio>
-#include <fmt/format.h>
+#include <fmt/core.h>
 #include <iostream>
 #include <mpi.h>
 #include <random>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "dotenv-cpp.hpp"
@@ -62,7 +63,6 @@ int run_application(int argc, char **argv) {
   if (dotenv::getenv("NOOUTPUT") == "1") {
     options |= Options::no_output;
   }
-
   // params
   std::string dimensions[] = {dotenv::getenv("ROWS"), dotenv::getenv("COLS")};
   int positional = 0;
@@ -90,11 +90,16 @@ int run_application(int argc, char **argv) {
     if (rank == 0)
       fmt::println(stderr,
                    "Usage: mpirun -n P program [ROWS [COLS]] [--ones] "
-                   "[--no-output] [--verify]\n"
+                   "[--no-output] [--verify] [--debug]\n"
                    "ROWS and COLS default to environment or .env values.\n"
                    "Dimensions must be positive and ROWS*COLS <= INT_MAX.\n");
     return 1;
   }
+#ifdef DEBUG_TOOL
+  if (rank == 0)
+    fmt::print(stderr, "ARGS: ROWS={} COLS={} FLAGS={:08b} PROCESSES={}\n",
+               rows, cols, std::to_underlying(options), processes);
+#endif
   int dims[2] = {0, 0}, periods[2] = {0, 0};
   MPI_Dims_create(processes, 2, dims);
   MPI_Comm cart, row_comm, col_comm;
@@ -106,6 +111,13 @@ int run_application(int argc, char **argv) {
   MPI_Cart_sub(cart, keep_col, &col_comm);
   const int local_rows = size_of(rows, dims[0], coords[0]);
   const int local_cols = size_of(cols, dims[1], coords[1]);
+#ifdef DEBUG_TOOL
+  fmt::print(stderr,
+             "BLOCK: RANK={} GRID={}x{} COORDS={},{} OFFSET={},{} SIZE={}x{}\n",
+             rank, dims[0], dims[1], coords[0], coords[1],
+             offset_of(rows, dims[0], coords[0]),
+             offset_of(cols, dims[1], coords[1]), local_rows, local_cols);
+#endif
   std::vector<double> matrix, vector;
   if (rank == 0) {
     matrix.resize(static_cast<std::size_t>(rows) * cols);
@@ -152,6 +164,9 @@ int run_application(int argc, char **argv) {
       }
     }
   }
+#ifdef DEBUG_TOOL
+  fmt::print(stderr, "MATRIX: RANK={} DISTRIBUTION COMPLETE\n", rank);
+#endif
   // the first Cartesian row receives the vector segments; columns broadcast
   // them.
   if (coords[0] == 0) {
@@ -171,10 +186,16 @@ int run_application(int argc, char **argv) {
   int origin = 0, col_root;
   MPI_Cart_rank(col_comm, &origin, &col_root);
   MPI_Bcast(part_vector.data(), local_cols, MPI_DOUBLE, col_root, col_comm);
+#ifdef DEBUG_TOOL
+  fmt::print(stderr, "VECTOR: RANK={} PART SIZE={}\n", rank, local_cols);
+#endif
   for (int i = 0; i < local_rows; ++i)
     for (int j = 0; j < local_cols; ++j)
       partial[i] +=
           block[static_cast<std::size_t>(i) * local_cols + j] * part_vector[j];
+#ifdef DEBUG_TOOL
+  fmt::print(stderr, "RESULT: RANK={} PARTIAL SIZE={}\n", rank, local_rows);
+#endif
 
   std::vector<double> result;
   if (rank == 0) {
@@ -197,6 +218,10 @@ int run_application(int argc, char **argv) {
     MPI_Send(partial.data(), local_rows, MPI_DOUBLE, 0, 0, cart);
   }
   const double elapsed = MPI_Wtime() - start;
+#ifdef DEBUG_TOOL
+  if (rank == 0)
+    fmt::print(stderr, "RESULT: GATHERED SIZE={}\n", rows);
+#endif
   int success = 1;
   if (rank == 0) {
     if (has_option(options, Options::verify)) {
